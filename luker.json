@@ -39,6 +39,278 @@
       "instructions": "Finn alle 10 par på 60 sekunder.",
       "win": "Du fant alle parene!",
       "lose": "Tiden er ute! Velg en shot, alkoholfri shot eller ekstra utfordring."
+    },
+    {
+      "id": 3,
+      "slug": "femfeil03",
+      "title": "Finn fem feil",
+      "active": true,
+      "type": "differences",
+      "keyHash": "ee16a90cac0d55076c95e26b4e894d91630e7b56e3d1bf7b4bf32c78d661dafc",
+      "seconds": 45,
+      "image": "kort10.jpg",
+      "instructions": "Finn de fem forskjellene. Trykk på feilene i ett av bildene.",
+      "win": "Du fant alle fem feilene!",
+      "lose": "Tiden er ute! Velg en ekstra utfordring eller pass."
+    },
+    {
+      "id": 4,
+      "slug": "zoom04",
+      "title": "Ekstrem zoom",
+      "active": true,
+      "type": "zoom",
+      "keyHash": "0c15e4e1cffa64a85bf54aa005e74fc09c9fae0e9821c821147fb53f42071dc6",
+      "seconds": 30,
+      "images": [
+        "kort01.jpg",
+        "kort02.jpg",
+        "kort03.jpg",
+        "kort04.jpg",
+        "kort05.jpg",
+        "kort06.jpg",
+        "kort07.jpg",
+        "kort08.jpg",
+        "kort09.jpg",
+        "kort10.jpg"
+      ],
+      "rounds": [
+        {
+          "image": "kort10.jpg",
+          "crop": [
+            177,
+            125,
+            59,
+            59
+          ]
+        },
+        {
+          "image": "kort04.jpg",
+          "crop": [
+            223,
+            246,
+            37,
+            37
+          ]
+        },
+        {
+          "image": "kort06.jpg",
+          "crop": [
+            184,
+            125,
+            75,
+            75
+          ]
+        },
+        {
+          "image": "kort03.jpg",
+          "crop": [
+            100,
+            265,
+            90,
+            90
+          ]
+        },
+        {
+          "image": "kort08.jpg",
+          "crop": [
+            165,
+            285,
+            65,
+            65
+          ]
+        }
+      ],
+      "instructions": "Hvilket bilde er det zoomet inn på? Finn fem riktige på 30 sekunder.",
+      "win": "Fem av fem – imponerende!",
+      "lose": "Tiden er ute! Velg en ekstra utfordring eller pass."
+    },
+    {
+      "id": 5,
+      "slug": "lete05",
+      "title": "Hvor er personen?",
+      "active": true,
+      "type": "hunt",
+      "keyHash": "8c7ef8f047ad1401536fbc7016e1f69629298ead5572e204b4474d2143532ed2",
+      "seconds": 30,
+      "images": [
+        "kort01.jpg",
+        "kort02.jpg",
+        "kort03.jpg",
+        "kort04.jpg",
+        "kort05.jpg",
+        "kort06.jpg",
+        "kort07.jpg",
+        "kort08.jpg",
+        "kort09.jpg",
+        "kort10.jpg"
+      ],
+      "target": {
+        "image": "kort04.jpg",
+        "crop": [
+          118,
+          232,
+          90,
+          90
+        ]
+      },
+      "decoys": [
+        {
+          "image": "kort01.jpg",
+          "crop": [
+            40,
+            35,
+            160,
+            160
+          ]
+        },
+        {
+          "image": "kort01.jpg",
+          "crop": [
+            252,
+            125,
+            140,
+            140
+          ]
+        },
+        {
+          "image": "kort02.jpg",
+          "crop": [
+            130,
+            53,
+            110,
+            110
+          ]
+        },
+        {
+          "image": "kort02.jpg",
+          "crop": [
+            96,
+            310,
+            160,
+            160
+          ]
+        },
+        {
+          "image": "kort03.jpg",
+          "crop": [
+            75,
+            200,
+            200,
+            200
+          ]
+        },
+        {
+          "image": "kort04.jpg",
+          "crop": [
+            210,
+            227,
+            88,
+            88
+          ]
+        },
+        {
+          "image": "kort04.jpg",
+          "crop": [
+            125,
+            388,
+            130,
+            130
+          ]
+        },
+        {
+          "image": "kort05.jpg",
+          "crop": [
+            50,
+            270,
+            130,
+            130
+          ]
+        },
+        {
+          "image": "kort06.jpg",
+          "crop": [
+            35,
+            90,
+            115,
+            115
+          ]
+        },
+        {
+          "image": "kort06.jpg",
+          "crop": [
+            155,
+            25,
+            125,
+            125
+          ]
+        },
+        {
+          "image": "kort06.jpg",
+          "crop": [
+            135,
+            235,
+            150,
+            150
+          ]
+        },
+        {
+          "image": "kort07.jpg",
+          "crop": [
+            110,
+            235,
+            150,
+            150
+          ]
+        },
+        {
+          "image": "kort08.jpg",
+          "crop": [
+            125,
+            260,
+            130,
+            130
+          ]
+        },
+        {
+          "image": "kort09.jpg",
+          "crop": [
+            76,
+            260,
+            110,
+            110
+          ]
+        },
+        {
+          "image": "kort10.jpg",
+          "crop": [
+            151,
+            100,
+            105,
+            105
+          ]
+        },
+        {
+          "image": "kort10.jpg",
+          "crop": [
+            148,
+            260,
+            150,
+            150
+          ]
+        },
+        {
+          "image": "kort10.jpg",
+          "crop": [
+            130,
+            450,
+            150,
+            150
+          ]
+        }
+      ],
+      "instructions": "Finn personen i bildecollagen før tiden går ut!",
+      "win": "Du fant personen!",
+      "lose": "Tiden er ute! Velg en ekstra utfordring eller pass."
     }
   ]
 }

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#40192a">
+<title>After Hours · Bildeutfordring</title>
+<style>
+*{box-sizing:border-box}html{background:#40192a;color:#fff5ed}body{margin:0;font-family:system-ui,sans-serif;text-align:center}main{max-width:610px;margin:auto;padding:16px 12px 28px}a{color:#f4c5d4;font-size:13px}#label{font-weight:750;color:#e7a9b6;font-size:11px;letter-spacing:.18em;margin:14px 0 6px}h1{font:700 clamp(28px,7vw,39px) Georgia,serif;margin:0 0 15px}.card{background:#fff7ed;color:#65233f;padding:14px;border-radius:22px;box-shadow:0 12px 28px #1e071b55}.stats{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}#clock{font-size:35px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1}#score{font-weight:750;font-size:14px;color:#f4c5d4}#timebar{height:5px;background:#ffffff22;border-radius:9px;overflow:hidden;margin:0 0 12px}#timebar span{display:block;height:100%;width:100%;background:#e9aebd;transition:width .1s linear}#clock.urgent{color:#ffaaa2}#msg{font-size:14px;font-weight:650;line-height:1.35;margin:0 0 12px;min-height:20px}#result{background:#f6e2e5;border-radius:12px;padding:12px;margin:12px 0;font-weight:700}#hint{font-size:12px;min-height:18px;color:#946475;margin:9px 0 0}#start{border:0;padding:15px 27px;border-radius:11px;background:#842e4d;color:white;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}#start:disabled{opacity:.55}button{font:inherit;touch-action:manipulation}button:focus-visible,canvas:focus-visible{outline:3px solid #842e4d;outline-offset:2px}canvas{display:block;width:100%;height:auto;border-radius:5px;touch-action:manipulation}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.compare figure{margin:0;min-width:0}.compare figcaption{font-size:11px;font-weight:700;margin:0 0 5px}.zoompic{width:min(100%,210px);margin:0 auto 10px;border:3px solid #d4a2b0;border-radius:10px}.options{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-width:360px;margin:auto}.opt{padding:0;overflow:hidden;border:2px solid #e5cbd0;background:#eee;border-radius:8px;cursor:pointer;aspect-ratio:4/3}.opt img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}.opt.wrong{border-color:#df3c58;opacity:.5}.opt:disabled{cursor:default}.target{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 9px;font-size:13px;font-weight:750}.target canvas{width:60px;height:60px;border:3px solid #842e4d;border-radius:50%}.mosaic{width:min(100%,485px);margin:auto}.introimg{max-width:100%;max-height:240px;object-fit:contain;border-radius:10px}.sub{font-size:13px;color:#946475}#board[hidden],[hidden]{display:none!important}@media(max-height:740px){main{padding-top:10px}h1{margin-bottom:8px}.stats{margin-bottom:5px}#timebar{margin-bottom:8px}.card{padding:10px}.zoompic{width:145px}.options{max-width:285px}.mosaic{width:min(100%,370px)}}
+</style>
+</head>
+<body><main><a href="/">← Alle luker</a><p id="label">AFTER HOURS</p><h1 id="title">Laster…</h1><div class="stats"><div id="clock">–:–</div><div id="score"></div></div><div id="timebar"><span></span></div>
+<div class="card"><p id="msg" role="status">Henter bildene…</p><div id="board" hidden></div><div id="hint" aria-live="polite"></div><div id="result" hidden role="status"></div><button id="start" hidden>START</button></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), board=$('board'), clock=$('clock'), score=$('score'), msg=$('msg'), hint=$('hint'), result=$('result'), start=$('start'), bar=document.querySelector('#timebar span');
+let d,images=new Map(), active=false, deadline=0,timer=0,roundToken=0;
+const shuffled=xs=>{let a=[...xs];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rand=n=>Math.floor(Math.random()*n), canvas=(w,h,cls='')=>{let c=document.createElement('canvas');c.width=w;c.height=h;c.className=cls;return c};
+function crop(ctx,img,rect,x,y,w,h){ctx.drawImage(img,...rect,x,y,w,h)}
+function cover(ctx,img,x,y,w,h){let s=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/s,sh=h/s;crop(ctx,img,[(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh],x,y,w,h)}
+function format(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function setTime(s){clock.textContent=format(s);bar.style.width=(s/d.seconds*100)+'%';clock.classList.toggle('urgent',s<=10)}
+function tick(){if(!active)return;let s=Math.max(0,Math.ceil((deadline-performance.now())/1000));setTime(s);if(s===0)finish(false)}
+function okay(){if(!active)return false;if(performance.now()>=deadline){setTime(0);finish(false);return false}return true}
+function finish(win){if(!active)return;active=false;clearInterval(timer);board.querySelectorAll('button').forEach(b=>b.disabled=true);result.hidden=false;result.textContent=win?d.win:d.lose;hint.textContent='';start.textContent='SPILL IGJEN';start.hidden=false}
+function point(c,e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}
+function flash(c,x,y){let ctx=c.getContext('2d');ctx.save();ctx.strokeStyle='#ff4569';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.lineTo(x+8,y+8);ctx.moveTo(x+8,y-8);ctx.lineTo(x-8,y+8);ctx.stroke();ctx.restore()}
+function circle(ctx,x,y,r){ctx.save();ctx.strokeStyle='#22df83';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.restore()}
+function differences(){
+ const img=images.get(d.image),w=img.naturalWidth,h=img.naturalHeight;
+ const edits=[
+  {x:395,y:69,r:32,draw(ctx){ctx.save();ctx.fillStyle='#f6f0cc';ctx.beginPath();ctx.arc(395,69,16,0,Math.PI*2);ctx.fill();ctx.restore()}},
+  {x:46,y:398,r:38,draw(ctx){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='#8dd4f2';ctx.beginPath();ctx.ellipse(46,398,24,25,-.2,0,Math.PI*2);ctx.fill();ctx.restore()}},
+  {x:147,y:251,r:30,draw(ctx){ctx.save();ctx.fillStyle='#b13b5b';ctx.beginPath();ctx.moveTo(137,234);ctx.lineTo(152,235);ctx.lineTo(152,257);ctx.lineTo(137,255);ctx.closePath();ctx.fill();ctx.restore()}},
+  {x:375,y:520,r:32,draw(ctx){ctx.save();ctx.beginPath();ctx.ellipse(375,520,17,9,-.05,0,Math.PI*2);ctx.clip();ctx.drawImage(img,393,500,34,18,358,511,34,18);ctx.restore()}},
+  {x:268,y:604,r:26,draw(ctx){ctx.save();ctx.beginPath();ctx.ellipse(268,604,7,8,-.2,0,Math.PI*2);ctx.clip();ctx.filter='hue-rotate(235deg) saturate(1.5)';ctx.drawImage(img,0,0);ctx.restore()}}
+ ];
+ const found=new Set(),wrap=document.createElement('div');wrap.className='compare';board.append(wrap);
+ const cs=[0,1].map(i=>{let fig=document.createElement('figure'),cap=document.createElement('figcaption'),c=canvas(w,h);cap.textContent=i?'ENDRET':'ORIGINAL';c.setAttribute('aria-label',i?'Endret bilde, trykk på en forskjell':'Originalbilde, trykk på en forskjell');fig.append(cap,c);wrap.append(fig);return c});
+ function paint(){cs.forEach((c,i)=>{let ctx=c.getContext('2d');ctx.drawImage(img,0,0);if(i)edits.forEach(e=>e.draw(ctx));found.forEach(i=>circle(ctx,edits[i].x,edits[i].y,edits[i].r))})}
+ score.textContent='0 / 5 funnet';paint();
+ cs.forEach(c=>c.addEventListener('click',e=>{if(!okay())return;let [x,y]=point(c,e);let i=edits.findIndex(v=>Math.hypot(v.x-x,v.y-y)<=v.r+9);if(i<0){hint.textContent='Ikke der – prøv igjen!';paint();flash(c,x,y);return}if(found.has(i))return;found.add(i);paint();score.textContent=found.size+' / 5 funnet';hint.textContent='Riktig!';if(found.size===5)finish(true)}));
+}
+function zoom(){
+ const rounds=shuffled(d.rounds);let ix=0;
+ function next(){if(!okay())return;board.replaceChildren();score.textContent=ix+' / '+rounds.length+' riktige';const q=rounds[ix],c=canvas(192,192,'zoompic'),ctx=c.getContext('2d');crop(ctx,images.get(q.image),q.crop,0,0,192,192);board.append(c);c.setAttribute('aria-label','Innzoomet bilde');
+ const opts=document.createElement('div');opts.className='options';board.append(opts);
+ const choices=shuffled([q.image,...shuffled(d.images.filter(n=>n!==q.image)).slice(0,3)]);
+ choices.forEach((name,i)=>{const b=document.createElement('button'),im=document.createElement('img');b.type='button';b.className='opt';b.setAttribute('aria-label','Bilde '+(i+1));im.src=images.get(name).src;im.alt='Svaralternativ '+(i+1);b.append(im);opts.append(b);b.onclick=()=>{if(!okay()||b.disabled)return;if(name!==q.image){b.classList.add('wrong');b.disabled=true;hint.textContent='Feil bilde – prøv igjen!';return}ix++;score.textContent=ix+' / '+rounds.length+' riktige';hint.textContent='Riktig!';if(ix===rounds.length)finish(true);else next()}})
+ }
+ next()
+}
+function hunt(){
+ const target=images.get(d.target.image),ref=document.createElement('div');ref.className='target';
+ let mini=canvas(100,100);crop(mini.getContext('2d'),target,d.target.crop,0,0,100,100);ref.append(mini,document.createTextNode('Finn denne personen!'));board.append(ref);
+ const w=720,h=840,cols=7,rows=8,c=canvas(w,h,'mosaic'),ctx=c.getContext('2d');board.append(c);c.setAttribute('aria-label','Bildecollage, trykk på personen du leter etter');
+ let goal=rand(cols*rows),tiles=[];
+ for(let i=0;i<cols*rows;i++){let src=d.decoys[rand(d.decoys.length)],isGoal=i===goal;tiles.push({i,src:isGoal?d.target:src,angle:(Math.random()-.5)*.22,goal:isGoal})}
+ const tw=w/cols,th=h/rows;
+ function paint(){ctx.fillStyle='#2b1d2b';ctx.fillRect(0,0,w,h);tiles.forEach(t=>{let x=(t.i%cols+.5)*tw,y=(Math.floor(t.i/cols)+.5)*th;ctx.save();ctx.translate(x,y);ctx.rotate(t.angle);ctx.beginPath();ctx.rect(-tw/2+1,-th/2+1,tw-2,th-2);ctx.clip();crop(ctx,images.get(t.src.image),t.src.crop,-tw/2,-th/2,tw,th);ctx.restore()})}
+ score.textContent='0 / 1 funnet';paint();
+ c.addEventListener('click',e=>{if(!okay())return;let [x,y]=point(c,e);let i=Math.floor(y/th)*cols+Math.floor(x/tw);if(i!==goal){paint();flash(c,x,y);hint.textContent='Ikke riktig – se videre!';return}paint();circle(ctx,(goal%cols+.5)*tw,(Math.floor(goal/cols)+.5)*th,Math.min(tw,th)*.44);score.textContent='1 / 1 funnet';finish(true)});
+}
+start.onclick=()=>{clearInterval(timer);roundToken++;result.hidden=true;board.hidden=false;board.replaceChildren();hint.textContent='';start.hidden=true;msg.textContent=d.instructions;active=true;deadline=performance.now()+d.seconds*1000;setTime(d.seconds);try{if(d.type==='differences')differences();else if(d.type==='zoom')zoom();else if(d.type==='hunt')hunt();else throw Error('Ukjent spill');tick();if(active)timer=setInterval(tick,100)}catch(e){active=false;score.textContent='';board.hidden=true;msg.textContent='Kunne ikke starte spillet.';start.hidden=false;console.error(e)}};
+(async()=>{try{let response=await fetch('config.json',{cache:'no-store'});if(!response.ok)throw Error();d=await response.json();$('label').textContent='AFTER HOURS · LUKE '+String(d.id).padStart(2,'0');$('title').textContent=d.title;document.title=d.title+' · After Hours';setTime(d.seconds);const files=[...new Set([...(d.images||[]),...(d.image?[d.image]:[])])];await Promise.all(files.map(async name=>{let im=new Image();im.src=encodeURIComponent(name);await im.decode();images.set(name,im)}));msg.textContent=d.instructions;hint.textContent='Tiden starter når du trykker START.';start.hidden=false}catch(e){msg.textContent='Kunne ikke laste utfordringen. Skann QR-koden på nytt.';console.error(e)}})();
+</script></body></html>
