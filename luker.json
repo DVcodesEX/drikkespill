@@ -15,6 +15,30 @@
       "instructions": "Trykk på to brikker for å bytte plass.",
       "win": "Du klarte det!",
       "lose": "Velg en shot, alkoholfri shot eller ekstra utfordring."
+    },
+    {
+      "id": 2,
+      "slug": "memory02",
+      "title": "Memory Challenge",
+      "active": true,
+      "type": "memory",
+      "keyHash": "7be40ad7e23fd6fffa33a94f928acf362ffe6894e56e8781496efce8b9259511",
+      "seconds": 60,
+      "images": [
+        "kort01.jpg",
+        "kort02.jpg",
+        "kort03.jpg",
+        "kort04.jpg",
+        "kort05.jpg",
+        "kort06.jpg",
+        "kort07.jpg",
+        "kort08.jpg",
+        "kort09.jpg",
+        "kort10.jpg"
+      ],
+      "instructions": "Finn alle 10 par på 60 sekunder.",
+      "win": "Du fant alle parene!",
+      "lose": "Tiden er ute! Velg en shot, alkoholfri shot eller ekstra utfordring."
     }
   ]
 }
