@@ -1,0 +1,20 @@
+{
+  "doors": 24,
+  "challenges": [
+    {
+      "id": 1,
+      "slug": "nisse01",
+      "title": "Nissas time-out",
+      "active": true,
+      "type": "puzzle",
+      "keyHash": "efe0cae28a8d8d914d47b2b94f1b49333b4b75417ff33d90474644ffc751ee64",
+      "seconds": 30,
+      "columns": 3,
+      "rows": 4,
+      "image": "bilde.jpg",
+      "instructions": "Trykk på to brikker for å bytte plass.",
+      "win": "Du klarte det!",
+      "lose": "Velg en shot, alkoholfri shot eller ekstra utfordring."
+    }
+  ]
+}
